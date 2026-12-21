@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Pure monochrome light (default) and dark theme variables */
+html.dark {
+  --color-white: #0a0a0a;
+  --color-neutral-50: #141414;
+  --color-neutral-100: #1f1f1f;
+  --color-neutral-200: #2a2a2a;
+  --color-neutral-300: #3d3d3d;
+  --color-neutral-400: #666666;
+  --color-neutral-500: #8c8c8c;
+  --color-neutral-600: #b0b0b0;
+  --color-neutral-700: #d1d1d1;
+  --color-neutral-800: #e5e5e5;
+  --color-neutral-900: #f2f2f2;
+  --color-neutral-950: #fafafa;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--color-white);
+    color: var(--color-neutral-950);
+  }
+
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-neutral-50);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-neutral-300);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neutral-500);
+}
+
+/* Clean monochrome CodeMirror editor (auto-adapts to light & dark) */
+.cm-editor {
+  height: 100%;
+  font-size: 13.5px;
+  background-color: #ffffff !important;
+  color: #0a0a0a !important;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-gutters {
+  background-color: #fafafa !important;
+  color: #a3a3a3 !important;
+  border-right: 1px solid #e5e5e5 !important;
+}
+
+.cm-activeLine {
+  background-color: #f5f5f5 !important;
+}
+
+.cm-activeLineGutter {
+  background-color: #f0f0f0 !important;
+  color: #404040 !important;
+}
+
+.cm-cursor {
+  border-left-color: #0a0a0a !important;
+}
+
+.cm-selectionBackground,
+.cm-content ::selection {
+  background-color: #e5e5e5 !important;
+}
+
+.cm-scroller {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  line-height: 1.65;
+}
+
+.cm-content span {
+  color: #171717 !important;
+}
+
+.cm-placeholder {
+  color: #a3a3a3 !important;
+}
+
+/* Dark monochrome CodeMirror overrides */
+html.dark .cm-editor {
+  background-color: #0a0a0a !important;
+  color: #fafafa !important;
+}
+
+html.dark .cm-gutters {
+  background-color: #111111 !important;
+  color: #666666 !important;
+  border-right: 1px solid #2a2a2a !important;
+}
+
+html.dark .cm-activeLine {
+  background-color: #171717 !important;
+}
+
+html.dark .cm-activeLineGutter {
+  background-color: #1f1f1f !important;
+  color: #d4d4d4 !important;
+}
+
+html.dark .cm-cursor {
+  border-left-color: #fafafa !important;
+}
+
+html.dark .cm-selectionBackground,
+html.dark .cm-content ::selection {
+  background-color: #333333 !important;
+}
+
+html.dark .cm-content span {
+  color: #f0f0f0 !important;
+}
+
+html.dark .cm-placeholder {
+  color: #666666 !important;
+}
