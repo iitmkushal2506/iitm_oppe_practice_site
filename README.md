@@ -2,6 +2,8 @@
 
 A minimal, responsive, black-and-white coding practice platform for **51 DBMS OPPE questions** (**42 SQL** + **9 Python-PostgreSQL `psycopg2`**) running **100% in the browser** — ready for one-click deployment on **Vercel** with no external database server required.
 
+# Link: https://iitm-oppe-practice-site.vercel.app/
+
 ## Features
 
 - **Pure Monochrome Light & Dark Themes** — Zero distractions; switch smoothly between white (default) and black themes from the top bar (persisted in `localStorage`).
