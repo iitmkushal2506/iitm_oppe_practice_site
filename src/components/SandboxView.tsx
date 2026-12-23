@@ -128,7 +128,7 @@ export function SandboxView() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2">
           <div className="flex items-center gap-2">
             <span className="rounded border border-neutral-300 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-950">
@@ -158,10 +158,11 @@ export function SandboxView() {
           </div>
         </div>
 
-        <div className="h-[260px] border-b border-neutral-200 md:h-[45%] md:min-h-[220px]">
+        <div className="h-[260px] min-h-0 overflow-hidden border-b border-neutral-200 md:h-[45%] md:min-h-[220px]">
           <CodeMirror
             value={query}
             height="100%"
+            className="h-full"
             extensions={[sql({ dialect: PostgreSQL })]}
             onChange={(val) => setQuery(val)}
             basicSetup={{

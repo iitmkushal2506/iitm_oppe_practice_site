@@ -320,7 +320,7 @@ export function PracticeView({
       )}
 
       {/* Main Split View */}
-      <div className="flex min-w-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         {/* LEFT PANE */}
         <section className="flex min-w-0 flex-col border-b border-neutral-200 bg-white lg:h-full lg:w-[46%] lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-2 py-1.5">
@@ -740,7 +740,7 @@ port = os.environ.get('PGPORT')`}
         </section>
 
         {/* RIGHT PANE: Blank Practice Editor + Output */}
-        <section className="flex min-w-0 flex-1 flex-col bg-white lg:h-full">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-white lg:h-full lg:overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2">
             <div className="flex items-center gap-2">
               <span className="rounded border border-neutral-300 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-950">
@@ -802,10 +802,11 @@ port = os.environ.get('PGPORT')`}
           </div>
 
           {/* CodeMirror Editor — completely blank, monochrome, no autocomplete hints */}
-          <div className="h-[280px] min-h-[220px] overflow-hidden border-b border-neutral-200 lg:h-auto lg:flex-[1.2]">
+          <div className="flex h-[300px] min-h-0 flex-col overflow-hidden border-b border-neutral-200 lg:h-auto lg:flex-[1.2]">
             <CodeMirror
               value={code}
               height="100%"
+              className="h-full min-h-0 flex-1"
               placeholder={
                 currentQuestion.type === 'sql'
                   ? 'Write your SQL query here...'
