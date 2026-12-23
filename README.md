@@ -1,6 +1,6 @@
 # OPPE Lab — SQL & Python-PostgreSQL Practice Platform
 
-A minimal, responsive, black-and-white coding practice platform for **50 DBMS OPPE questions** (**42 SQL** + **8 Python-PostgreSQL `psycopg2`**) running **100% in the browser** — ready for one-click deployment on **Vercel** with no external database server required.
+A minimal, responsive, black-and-white coding practice platform for **51 DBMS OPPE questions** (**42 SQL** + **9 Python-PostgreSQL `psycopg2`**) running **100% in the browser** — ready for one-click deployment on **Vercel** with no external database server required.
 
 ## Features
 
@@ -12,9 +12,9 @@ A minimal, responsive, black-and-white coding practice platform for **50 DBMS OP
   - `lisdb` — Library Information System (`10` tables)
   - `universitydb` — University Schema (`11` tables)
   - `ecommercedb` — E-Commerce Schema (`7` tables)
-- **50 Curated OPPE Questions**:
+- **51 Curated OPPE Questions**:
   - **42 SQL** (`SQL-01`–`SQL-30` from the PDF set + `SQL-31`–`SQL-42` extra OPPE questions)
-  - **8 Python-PostgreSQL (`psycopg2`)** (`PY-01`–`PY-08`), framed exactly like the exam (`sys.argv[1]`, `PGUSER`, `PGPASSWORD`, `PGHOST`, `PGPORT`, virtual input files such as `city.txt`, `dept.txt`, `member.txt`, `manager.txt`, `category.txt`, `number.txt`, `date.txt`) with **3 test cases each (24 total)**.
+  - **9 Python-PostgreSQL (`psycopg2`)** (`PY-01`–`PY-09`), framed exactly like the exam (`sys.argv[1]`, `PGUSER`, `PGPASSWORD`, `PGHOST`, `PGPORT`, virtual input files such as `city.txt`, `dept.txt`, `member.txt`, `manager.txt`, `category.txt`, `number.txt`, `date.txt`, `building.txt`) with **3 test cases each (27 total)**.
 - **Real In-Browser Python + `psycopg2` Runtime** — Runs genuine Python via Pyodide in a Web Worker, bridged synchronously (`SharedArrayBuffer` + `Atomics`) to the live PGlite PostgreSQL engine. Supports `%s` / `%(name)s` parameterized queries, `datetime.date`, `Decimal`, `fetchall`/`fetchone`/`fetchmany`, and real PostgreSQL errors.
 - **Unlimited Practice Tools**:
   - Automated SQL grading with missing/extra row diffs and `ORDER BY` validation

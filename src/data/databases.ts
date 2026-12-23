@@ -243,7 +243,8 @@ INSERT INTO faculty VALUES
 ('Sunita', 'Desai', 'F002', 'EE', 'F', '2014-01-15', 9123456702),
 ('Mahesh', 'Subramanian', 'F003', 'ME', 'M', '2010-08-20', 9123456703),
 ('Neha', 'Kapoor', 'F004', 'MA', 'F', '2016-06-10', 9123456704),
-('Amit', 'Chatterjee', 'F005', 'CE', 'M', '2018-03-05', 9123456705);
+('Amit', 'Chatterjee', 'F005', 'CE', 'M', '2018-03-05', 9123456705),
+('Priya', 'Sharma', 'F006', 'CE', 'F', '2021-09-15', 9876543299);
 
 INSERT INTO staff VALUES
 ('Ramesh', 'Babu', 'S001', 'M', '2011-04-12', 9000011101),

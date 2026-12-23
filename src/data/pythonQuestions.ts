@@ -698,4 +698,96 @@ finally:
     if conn is not None:
         conn.close()`,
   },
+  {
+    id: 'py-09',
+    code: 'PY-09',
+    title: 'Faculty Details, Experience, Grade & Masked Mobile',
+    type: 'python',
+    database: 'lisdb',
+    difficulty: 'Medium',
+    tags: ['psycopg2', 'JOIN', 'Date Math', 'Formatting'],
+    source: 'Python-PG Set',
+    inputFilename: 'building.txt',
+    outputFormat: 'name,dept,exp,grade,mob',
+    sampleOutput: 'Dr. Subramanian Mahesh,Mechanical Engineering,16 Yrs,Senior Grade,912*****03\nDr. Desai Sunita,Electrical Engineering,12 Yrs,Middle Grade,912*****02',
+    extraNote: 'The output may have multiple lines if there are multiple matches. Print one line per match, comma-separated with no extra spaces.',
+    prompt: `Write a Python program using \`psycopg2\` to connect to the database (using \`sys.argv[1]\` and \`PGUSER\`, \`PGPASSWORD\`, \`PGHOST\`, \`PGPORT\`), read a filter value from **building.txt**, and print faculty details — one line per match — sorted in ascending order of \`faculty_fname\`.
+
+- Filter by \`departments.department_building\` matching the value from **building.txt**.
+- **Formatted faculty name:** \`"Dr. " + faculty_lname\` in Title Case + \`" " + faculty_fname\` in Title Case (e.g., \`"Dr. Sharma Ramesh"\`).
+- **Department:** \`departments.department_name\`.
+- **Experience:** \`2026 - doj.year\`, formatted as \`{years} Yrs\` (e.g., \`18 Yrs\`).
+- **Seniority rank:** \`Senior Grade\` (\`years >= 15\`), \`Middle Grade\` (\`8 <= years < 15\`), or \`Junior Grade\` (\`years < 8\`).
+- **Masked mobile number:** first 3 digits + \`*****\` + last 2 digits (e.g., \`987*****10\`).`,
+    relevantTables: ['faculty', 'departments'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Block_1', inputFilename: 'building.txt', inputContent: 'Block_1', note: 'CS & MA (Middle Grade)' },
+      { id: 't2', label: 'Test Case 2 — Block_2', inputFilename: 'building.txt', inputContent: 'Block_2', note: 'ME (Senior) & EE (Middle)' },
+      { id: 't3', label: 'Test Case 3 — Block_3', inputFilename: 'building.txt', inputContent: 'Block_3', note: 'CE (Middle & Junior)' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+def format_name(fname, lname):
+    return f"Dr. {lname.title()} {fname.title()}"
+
+def get_grade(years):
+    if years >= 15:
+        return "Senior Grade"
+    elif years >= 8:
+        return "Middle Grade"
+    else:
+        return "Junior Grade"
+
+def mask_mobile(mobile):
+    s = str(int(mobile))
+    return s[:3] + "*****" + s[-2:]
+
+conn = None
+
+try:
+    with open("building.txt", "r") as f:
+        building_input = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT f.faculty_fname,
+                          f.faculty_lname,
+                          d.department_name,
+                          f.doj,
+                          f.mobile_no
+                   FROM faculty f
+                   JOIN departments d ON f.department_code = d.department_code
+                   WHERE d.department_building = %s
+                   ORDER BY f.faculty_fname ASC''', (building_input,))
+
+    result = cur.fetchall()
+
+    for row in result:
+        fname, lname, dept, doj, mobile = row
+        name = format_name(fname, lname)
+        years = 2026 - doj.year
+        exp = f"{years} Yrs"
+        grade = get_grade(years)
+        mob = mask_mobile(mobile)
+        print(f"{name},{dept},{exp},{grade},{mob}")
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
 ];
