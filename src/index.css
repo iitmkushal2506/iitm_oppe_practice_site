@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 /* Pure monochrome light (default) and dark theme variables */
+html {
+  font-size: 18px;
+}
+
 html.dark {
   --color-white: #0a0a0a;
   --color-neutral-50: #141414;
@@ -38,8 +42,8 @@ html.dark {
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -55,7 +59,7 @@ html.dark {
   background: var(--color-neutral-500);
 }
 
-/* Clean monochrome CodeMirror editor (auto-adapts to light & dark) */
+/* CodeMirror editor layout & scrolling (syntax colors handled by editorConfig.ts) */
 .cm-theme,
 .cm-theme-light,
 .cm-theme-dark {
@@ -71,9 +75,9 @@ html.dark {
   height: 100% !important;
   max-height: 100%;
   min-height: 0;
-  font-size: 13.5px;
+  font-size: 15.5px;
   background-color: #ffffff !important;
-  color: #0a0a0a !important;
+  color: #171717 !important;
 }
 
 .cm-editor.cm-focused {
@@ -82,8 +86,9 @@ html.dark {
 
 .cm-gutters {
   background-color: #fafafa !important;
-  color: #a3a3a3 !important;
+  color: #8c8c8c !important;
   border-right: 1px solid #e5e5e5 !important;
+  font-size: 14px;
 }
 
 .cm-activeLine {
@@ -91,7 +96,7 @@ html.dark {
 }
 
 .cm-activeLineGutter {
-  background-color: #f0f0f0 !important;
+  background-color: #efefef !important;
   color: #404040 !important;
 }
 
@@ -101,7 +106,7 @@ html.dark {
 
 .cm-selectionBackground,
 .cm-content ::selection {
-  background-color: #e5e5e5 !important;
+  background-color: #d6e4ff !important;
 }
 
 .cm-scroller {
@@ -113,18 +118,33 @@ html.dark {
   line-height: 1.65;
 }
 
-.cm-content span {
-  color: #171717 !important;
-}
-
 .cm-placeholder {
-  color: #a3a3a3 !important;
+  color: #9ca3af !important;
 }
 
-/* Dark monochrome CodeMirror overrides */
+/* Read-only solution viewer sizing */
+.solution-editor .cm-theme,
+.solution-editor .cm-theme-light,
+.solution-editor .cm-theme-dark,
+.solution-editor .cm-editor,
+.solution-editor .cm-scroller {
+  height: auto !important;
+  max-height: none !important;
+}
+
+.solution-editor .cm-editor {
+  font-size: 14.5px;
+  background-color: var(--color-neutral-50) !important;
+}
+
+.solution-editor .cm-content {
+  padding: 12px 14px !important;
+}
+
+/* Dark mode CodeMirror chrome */
 html.dark .cm-editor {
   background-color: #0a0a0a !important;
-  color: #fafafa !important;
+  color: #e5e5e5 !important;
 }
 
 html.dark .cm-gutters {
@@ -134,7 +154,7 @@ html.dark .cm-gutters {
 }
 
 html.dark .cm-activeLine {
-  background-color: #171717 !important;
+  background-color: #161616 !important;
 }
 
 html.dark .cm-activeLineGutter {
@@ -148,13 +168,49 @@ html.dark .cm-cursor {
 
 html.dark .cm-selectionBackground,
 html.dark .cm-content ::selection {
-  background-color: #333333 !important;
-}
-
-html.dark .cm-content span {
-  color: #f0f0f0 !important;
+  background-color: #264f78 !important;
 }
 
 html.dark .cm-placeholder {
   color: #666666 !important;
+}
+
+/* Autocomplete popup styling (clean VS Code feel in light & dark) */
+.cm-tooltip-autocomplete {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 13.5px !important;
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 6px !important;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  overflow: hidden;
+}
+
+.cm-tooltip-autocomplete > ul > li {
+  padding: 4px 10px !important;
+}
+
+.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+}
+
+.cm-completionDetail {
+  margin-left: 10px !important;
+  font-style: italic;
+  opacity: 0.7;
+  font-size: 12px !important;
+}
+
+html.dark .cm-tooltip-autocomplete {
+  border-color: #3d3d3d !important;
+  background-color: #141414 !important;
+  color: #f0f0f0 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background-color: #fafafa !important;
+  color: #0a0a0a !important;
 }

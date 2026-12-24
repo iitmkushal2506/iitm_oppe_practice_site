@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
-import { sql, PostgreSQL } from '@codemirror/lang-sql';
-import { python } from '@codemirror/lang-python';
 import {
   Play,
   Send,
@@ -20,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { DATABASES } from '../data/databases';
+import { buildEditorExtensions } from '../lib/editorConfig';
 import {
   evaluateSqlQuestion,
   executeSql,
@@ -31,7 +30,7 @@ import {
   onPythonStatus,
   runPythonCustom,
 } from '../lib/pythonEngine';
-import { saveDraft } from '../lib/storage';
+import { loadAutocomplete, saveAutocomplete, saveDraft } from '../lib/storage';
 import type {
   AttemptRecord,
   PythonEvalResult,
@@ -48,6 +47,7 @@ interface PracticeViewProps {
   currentQuestion: Question;
   drafts: Record<string, string>;
   attempts: Record<string, AttemptRecord[]>;
+  theme: 'light' | 'dark';
   onSelectQuestion: (id: string) => void;
   onRecordAttempt: (attempt: AttemptRecord) => void;
   onClearQuestionHistory: (questionId: string) => void;
@@ -61,6 +61,7 @@ export function PracticeView({
   currentQuestion,
   drafts,
   attempts,
+  theme,
   onSelectQuestion,
   onRecordAttempt,
   onClearQuestionHistory,
@@ -70,6 +71,7 @@ export function PracticeView({
   const [showSidebar, setShowSidebar] = useState(false);
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [solutionRevealed, setSolutionRevealed] = useState(false);
+  const [autocompleteEnabled, setAutocompleteEnabled] = useState<boolean>(() => loadAutocomplete());
 
   // Completely blank editor by default so the user practices every word themselves
   const [code, setCode] = useState(() => drafts[currentQuestion.id] ?? '');
@@ -138,6 +140,37 @@ export function PracticeView({
     () => currentQuestion.relevantTables,
     [currentQuestion.relevantTables],
   );
+
+  const editorExtensions = useMemo(
+    () =>
+      buildEditorExtensions({
+        language: currentQuestion.type,
+        theme,
+        databaseId: currentQuestion.database,
+        autocompleteEnabled,
+      }),
+    [currentQuestion.type, currentQuestion.database, theme, autocompleteEnabled],
+  );
+
+  const solutionExtensions = useMemo(
+    () =>
+      buildEditorExtensions({
+        language: currentQuestion.type,
+        theme,
+        databaseId: currentQuestion.database,
+        autocompleteEnabled: false,
+        readOnly: true,
+      }),
+    [currentQuestion.type, currentQuestion.database, theme],
+  );
+
+  const handleToggleAutocomplete = () => {
+    setAutocompleteEnabled((prev) => {
+      const next = !prev;
+      saveAutocomplete(next);
+      return next;
+    });
+  };
 
   const filteredSidebar = useMemo(() => {
     const f = sidebarFilter.trim().toLowerCase();
@@ -666,9 +699,21 @@ port = os.environ.get('PGPORT')`}
                       </div>
                     </div>
 
-                    <pre className="overflow-x-auto rounded border border-neutral-300 bg-neutral-50 p-4 font-mono text-xs leading-relaxed text-neutral-950">
-                      {currentQuestion.referenceSolution}
-                    </pre>
+                    <div className="solution-editor overflow-hidden rounded border border-neutral-300 bg-neutral-50">
+                      <CodeMirror
+                        value={currentQuestion.referenceSolution}
+                        readOnly
+                        editable={false}
+                        extensions={solutionExtensions}
+                        basicSetup={{
+                          lineNumbers: false,
+                          highlightActiveLine: false,
+                          foldGutter: false,
+                          bracketMatching: false,
+                          autocompletion: false,
+                        }}
+                      />
+                    </div>
 
                     {currentQuestion.solutionNote && (
                       <div className="rounded border border-neutral-300 bg-white p-3 text-xs text-neutral-700">
@@ -754,6 +799,18 @@ port = os.environ.get('PGPORT')`}
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={handleToggleAutocomplete}
+                className={`rounded border px-2 py-1.5 text-[11px] font-medium transition ${
+                  autocompleteEnabled
+                    ? 'border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                }`}
+                title="Toggle Tab autocomplete for keywords and schema names"
+              >
+                Autocomplete: {autocompleteEnabled ? 'ON' : 'OFF'}
+              </button>
+              <button
+                type="button"
                 onClick={handleResetDb}
                 disabled={running}
                 className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-[11px] font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-50"
@@ -801,7 +858,7 @@ port = os.environ.get('PGPORT')`}
             </div>
           </div>
 
-          {/* CodeMirror Editor — completely blank, monochrome, no autocomplete hints */}
+          {/* CodeMirror Editor — VS Code syntax colors + optional Tab autocomplete */}
           <div className="flex h-[300px] min-h-0 flex-col overflow-hidden border-b border-neutral-200 lg:h-auto lg:flex-[1.2]">
             <CodeMirror
               value={code}
@@ -812,11 +869,7 @@ port = os.environ.get('PGPORT')`}
                   ? 'Write your SQL query here...'
                   : 'Write your Python program here...'
               }
-              extensions={[
-                currentQuestion.type === 'sql'
-                  ? sql({ dialect: PostgreSQL })
-                  : python(),
-              ]}
+              extensions={editorExtensions}
               onChange={handleCodeChange}
               basicSetup={{
                 lineNumbers: true,
@@ -824,6 +877,8 @@ port = os.environ.get('PGPORT')`}
                 bracketMatching: true,
                 autocompletion: false,
                 foldGutter: false,
+                indentOnInput: true,
+                tabSize: 4,
               }}
             />
           </div>

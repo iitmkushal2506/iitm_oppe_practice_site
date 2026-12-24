@@ -135,6 +135,7 @@ export function App() {
           currentQuestion={currentQuestion}
           drafts={drafts}
           attempts={attempts}
+          theme={theme}
           onSelectQuestion={handleSelectQuestion}
           onRecordAttempt={handleRecordAttempt}
           onClearQuestionHistory={handleClearQuestionHistory}
@@ -142,7 +143,7 @@ export function App() {
         />
       )}
 
-      {view === 'sandbox' && <SandboxView />}
+      {view === 'sandbox' && <SandboxView theme={theme} />}
 
       {view === 'schema' && <SchemaExplorerView />}
 

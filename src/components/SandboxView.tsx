@@ -1,20 +1,45 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
-import { sql, PostgreSQL } from '@codemirror/lang-sql';
 import { Play, RefreshCw, Loader2, Table2 } from 'lucide-react';
 import { DATABASE_LIST, DATABASES } from '../data/databases';
+import { buildEditorExtensions } from '../lib/editorConfig';
 import { executeSql, resetDatabase } from '../lib/pgEngine';
+import { loadAutocomplete, saveAutocomplete } from '../lib/storage';
 import type { DatabaseId, SqlQueryResult } from '../types';
 import { DataTable } from './DataTable';
 
-export function SandboxView() {
+interface SandboxViewProps {
+  theme: 'light' | 'dark';
+}
+
+export function SandboxView({ theme }: SandboxViewProps) {
   const [dbId, setDbId] = useState<DatabaseId>('flisdb');
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<SqlQueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [autocompleteEnabled, setAutocompleteEnabled] = useState<boolean>(() => loadAutocomplete());
 
   const db = DATABASES[dbId];
+
+  const editorExtensions = useMemo(
+    () =>
+      buildEditorExtensions({
+        language: 'sql',
+        theme,
+        databaseId: dbId,
+        autocompleteEnabled,
+      }),
+    [theme, dbId, autocompleteEnabled],
+  );
+
+  const handleToggleAutocomplete = () => {
+    setAutocompleteEnabled((prev) => {
+      const next = !prev;
+      saveAutocomplete(next);
+      return next;
+    });
+  };
 
   const handleSwitchDb = (nextId: DatabaseId) => {
     setDbId(nextId);
@@ -139,6 +164,18 @@ export function SandboxView() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleToggleAutocomplete}
+              className={`rounded border px-2.5 py-1.5 text-[11px] font-medium transition ${
+                autocompleteEnabled
+                  ? 'border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800'
+                  : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+              }`}
+              title="Toggle Tab autocomplete for SQL keywords and schema names"
+            >
+              Autocomplete: {autocompleteEnabled ? 'ON' : 'OFF'}
+            </button>
+            <button
+              type="button"
               onClick={handleReset}
               disabled={running}
               className="inline-flex items-center gap-1.5 rounded border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-50"
@@ -163,13 +200,16 @@ export function SandboxView() {
             value={query}
             height="100%"
             className="h-full"
-            extensions={[sql({ dialect: PostgreSQL })]}
+            placeholder="Write your SQL query here..."
+            extensions={editorExtensions}
             onChange={(val) => setQuery(val)}
             basicSetup={{
               lineNumbers: true,
               highlightActiveLine: true,
               bracketMatching: true,
               autocompletion: false,
+              indentOnInput: true,
+              tabSize: 4,
             }}
           />
         </div>
