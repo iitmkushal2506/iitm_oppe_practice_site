@@ -853,4 +853,183 @@ JOIN managers m ON t.team_id = m.team_id
 WHERE p.jersey_no = 59;`,
     hint: 'Join `players`, `teams`, and `managers` on `team_id`, filtering `p.jersey_no = 59`.',
   },
+
+  // ---- Week 2 & Week 3 Graded SQL Set (Q43-Q52) ----
+  {
+    id: 'sql-43',
+    code: 'SQL-43',
+    title: 'Matches Where Host Scored Less Than Guest',
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['WHERE', 'Comparison'],
+    source: 'Week 2 Graded',
+    prompt: 'Q004flisdb: Write an SQL statement to find the match numbers and match dates of those matches in which the host team scored less (goals) than the guest team.',
+    relevantTables: ['matches'],
+    expectedColumnsHint: ['match_num', 'match_date'],
+    referenceSolution: `SELECT match_num, match_date
+FROM matches
+WHERE host_team_score < guest_team_score;`,
+  },
+  {
+    id: 'sql-44',
+    code: 'SQL-44',
+    title: "City & Playground of Teams With 'Pink' Away Jersey",
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['WHERE', 'Filtering'],
+    source: 'Week 2 Graded',
+    prompt: "Q005flisdb: Write an SQL statement to find the city and playground of the teams whose away-jersey color (`jersey_away_color`) is `'Pink'`.",
+    relevantTables: ['teams'],
+    expectedColumnsHint: ['city', 'playground'],
+    referenceSolution: `SELECT city, playground
+FROM teams
+WHERE jersey_away_color = 'Pink';`,
+  },
+  {
+    id: 'sql-45',
+    code: 'SQL-45',
+    title: "Player IDs & Names From Team 'Arawali'",
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['JOIN'],
+    source: 'Week 2 Graded',
+    prompt: "Q004flisdb: Write an SQL statement to find the player id and name of players from the team `'Arawali'`.",
+    relevantTables: ['players', 'teams'],
+    expectedColumnsHint: ['player_id', 'name'],
+    referenceSolution: `SELECT players.player_id, players.name
+FROM players
+JOIN teams ON players.team_id = teams.team_id
+WHERE teams.name = 'Arawali';`,
+    solutionNote: "Qualify `players.name` because both `players` and `teams` have a `name` column in PostgreSQL.",
+  },
+  {
+    id: 'sql-46',
+    code: 'SQL-46',
+    title: "ME Students Born After '2003-06-15'",
+    type: 'sql',
+    database: 'lisdb',
+    difficulty: 'Easy',
+    tags: ['WHERE', 'Date'],
+    source: 'Week 2 Graded',
+    prompt: "Q003lisdb: Write an SQL statement to find the first names and dob (`student_fname`, `dob`) of students who belong to the department with department code `'ME'` and who were born after `'2003-06-15'`.",
+    relevantTables: ['students'],
+    expectedColumnsHint: ['student_fname', 'dob'],
+    referenceSolution: `SELECT student_fname, dob
+FROM students
+WHERE department_code = 'ME'
+  AND dob > '2003-06-15';`,
+  },
+  {
+    id: 'sql-47',
+    code: 'SQL-47',
+    title: "Faculty First Names in 'Mechanical Engineering'",
+    type: 'sql',
+    database: 'lisdb',
+    difficulty: 'Easy',
+    tags: ['JOIN'],
+    source: 'Week 2 Graded',
+    prompt: "Q001lisdb: Write an SQL statement to find the first names of faculty (`faculty_fname`) who belong to the department `'Mechanical Engineering'`.",
+    relevantTables: ['faculty', 'departments'],
+    expectedColumnsHint: ['faculty_fname'],
+    referenceSolution: `SELECT faculty_fname
+FROM faculty
+JOIN departments
+  ON faculty.department_code = departments.department_code
+WHERE departments.department_name = 'Mechanical Engineering';`,
+  },
+  {
+    id: 'sql-48',
+    code: 'SQL-48',
+    title: "Match & Fourth Referee on '2020-05-21'",
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Medium',
+    tags: ['JOIN', 'Date'],
+    source: 'Week 3 Graded',
+    prompt: "Q003flisdb: Write an SQL statement to find the match number of the match held on `'2020-05-21'` and the name of the fourth referee who refereed that match. Print `match_num` first, followed by respective fourth referee name. Note: fourth referee is to be obtained from the `'fourth_referee'` attribute.",
+    relevantTables: ['match_referees', 'matches', 'referees'],
+    expectedColumnsHint: ['match_num', 'name'],
+    referenceSolution: `SELECT mr.match_num, r.name
+FROM match_referees mr
+JOIN matches m ON mr.match_num = m.match_num
+JOIN referees r ON mr.fourth_referee = r.referee_id
+WHERE m.match_date = '2020-05-21';`,
+  },
+  {
+    id: 'sql-49',
+    code: 'SQL-49',
+    title: "Youngest Player of Team 'All Stars'",
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Medium',
+    tags: ['Subquery', 'ORDER BY', 'LIMIT'],
+    source: 'Week 3 Graded',
+    prompt: "Q001flisdb: Write an SQL statement to find the name of the youngest player in the team named `'All Stars'`.",
+    relevantTables: ['players', 'teams'],
+    expectedColumnsHint: ['name'],
+    referenceSolution: `SELECT name
+FROM players
+WHERE team_id = (
+    SELECT team_id
+    FROM teams
+    WHERE name = 'All Stars'
+)
+ORDER BY dob DESC
+LIMIT 1;`,
+  },
+  {
+    id: 'sql-50',
+    code: 'SQL-50',
+    title: "Players of 'Amigos' or 'Black Eagles'",
+    type: 'sql',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['JOIN', 'IN'],
+    source: 'Week 3 Graded',
+    prompt: "Q003flisdb: Write an SQL statement to find the `name` and `dob` of the players who belong to the team names `'Amigos'` or `'Black Eagles'`.",
+    relevantTables: ['players', 'teams'],
+    expectedColumnsHint: ['name', 'dob'],
+    referenceSolution: `SELECT p.name, p.dob
+FROM players p
+JOIN teams t ON p.team_id = t.team_id
+WHERE t.name IN ('Amigos', 'Black Eagles');`,
+  },
+  {
+    id: 'sql-51',
+    code: 'SQL-51',
+    title: 'Students Who Have Issued at Least One Book',
+    type: 'sql',
+    database: 'lisdb',
+    difficulty: 'Medium',
+    tags: ['JOIN', 'DISTINCT'],
+    source: 'Week 3 Graded',
+    prompt: 'Q001lisdb: Write an SQL statement to find `student_fname` and `student_lname` of all students who have issued (borrowed) at least one book.',
+    relevantTables: ['students', 'members', 'book_issue'],
+    expectedColumnsHint: ['student_fname', 'student_lname'],
+    referenceSolution: `SELECT DISTINCT s.student_fname, s.student_lname
+FROM students s
+JOIN members m ON s.roll_no = m.roll_no
+JOIN book_issue bi ON m.member_no = bi.member_no;`,
+  },
+  {
+    id: 'sql-52',
+    code: 'SQL-52',
+    title: "Copy Count for Books Containing 'Easy'",
+    type: 'sql',
+    database: 'lisdb',
+    difficulty: 'Medium',
+    tags: ['JOIN', 'LIKE', 'GROUP BY', 'COUNT'],
+    source: 'Week 3 Graded',
+    prompt: "Q005lisdb: Write an SQL statement to find the book titles and the number of copies of the books which have the word `'Easy'` in their title.",
+    relevantTables: ['book_catalogue', 'book_copies'],
+    expectedColumnsHint: ['title', 'number_of_copies'],
+    referenceSolution: `SELECT bc.title, COUNT(bcp.accession_no) AS number_of_copies
+FROM book_catalogue bc
+JOIN book_copies bcp ON bc.isbn_no = bcp.isbn_no
+WHERE bc.title LIKE '%Easy%'
+GROUP BY bc.isbn_no, bc.title;`,
+  },
 ];

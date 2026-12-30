@@ -41,7 +41,7 @@ async function main() {
     console.log(`[SEED OK] ${id} (${info.tables.length} tables)`);
   }
 
-  console.log('\n=== VERIFYING 42 SQL QUESTIONS ===');
+  console.log(`\n=== VERIFYING ${SQL_QUESTIONS.length} SQL QUESTIONS ===`);
   let sqlPass = 0;
   let sqlFail = 0;
   for (const q of SQL_QUESTIONS) {
@@ -64,7 +64,8 @@ async function main() {
   }
   console.log(`SQL Summary: ${sqlPass}/${SQL_QUESTIONS.length} passed (${sqlFail} failed/empty)\n`);
 
-  console.log('=== VERIFYING 8 PYTHON-PG QUESTIONS (24 TEST CASES) ===');
+  const totalPyCases = PYTHON_QUESTIONS.reduce((acc, q) => acc + q.testCases.length, 0);
+  console.log(`=== VERIFYING ${PYTHON_QUESTIONS.length} PYTHON-PG QUESTIONS (${totalPyCases} TEST CASES) ===`);
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const ch of req) chunks.push(ch);
@@ -138,6 +139,7 @@ class Cursor:
         oids = resp['dataTypeIDs']
         self._rows = [tuple(_conv(c, oids[i]) for i, c in enumerate(r)) for r in resp['rows']]
     def fetchall(self): return self._rows
+    def fetchone(self): return self._rows[0] if self._rows else None
     def close(self): pass
 
 class Connection:

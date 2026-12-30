@@ -790,4 +790,453 @@ finally:
     if conn is not None:
         conn.close()`,
   },
+  {
+    id: 'py-10',
+    code: 'PY-10',
+    title: 'Prime Jersey Players & Teams',
+    type: 'python',
+    database: 'flisdb',
+    difficulty: 'Medium',
+    tags: ['psycopg2', 'JOIN', 'Prime Check', 'Sorting'],
+    source: 'Week 7 Practice',
+    outputFormat: 'player_name, team_name',
+    sampleOutput: 'Pranav, Amigos\nArjun, All Stars',
+    extraNote: 'Order by player name in reverse alphabetical order, then team name in reverse alphabetical order. Separate player name and team name with a comma followed by a single space.',
+    prompt: `Write a Python program to print the names of the players and the team of each player for all players whose jersey number is a **prime number**.
+
+- The list must be ordered in **reverse alphabetical order** of player names. If two or more players have the same name, sort further by team name in **reverse alphabetical order**.
+- **Output format:** Name of the player, followed by a comma (\`,\`), a single space, and then the team name.
+
+For example, if \`Arjun\` (jersey \`5\`) plays for \`All Stars\` and \`Pranav\` (jersey \`7\`) plays for \`Amigos\`, the output will be:
+- \`Pranav, Amigos\`
+- \`Arjun, All Stars\``,
+    relevantTables: ['players', 'teams'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Full FLIS Database', inputFilename: 'unused.txt', inputContent: '' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+conn = None
+
+try:
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT p.name, t.name, p.jersey_no
+                   FROM players p
+                   JOIN teams t ON p.team_id = t.team_id
+                   ORDER BY p.name DESC, t.name DESC''')
+
+    for p_name, t_name, jersey_no in cur.fetchall():
+        if is_prime(int(jersey_no)):
+            print(f"{p_name}, {t_name}")
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-11',
+    code: 'PY-11',
+    title: 'Encoding Team IDs With Shift Cipher',
+    type: 'python',
+    database: 'flisdb',
+    difficulty: 'Medium',
+    tags: ['psycopg2', 'Shift Cipher', 'String Formatting'],
+    source: 'Week 7 Practice',
+    outputFormat: 'encoded_team_id',
+    sampleOutput: 'A7778\nA7779',
+    extraNote: 'List team IDs in ascending order before performing the encoding. Print one encoded team ID per line.',
+    prompt: `Write a Python program to print an encoding of the IDs of teams whose **home jersey color** is different from their **away jersey color**.
+
+The encoding uses a shift cipher:
+- **Alphabet \`α\`:** Let \`pos\` be the 1-based position in the alphabet (\`A\` = 1, \`B\` = 2, ..., \`Z\` = 26). The encoding of \`α\` is the alphabet at position \`(pos + 7) mod 26\` (with \`0\` mapping to \`26\`, i.e., \`Z\`). For example, \`M\` (13) → \`(13 + 7) mod 26 = 20\` → \`T\`.
+- **Digit \`β\`:** The encoding of \`β\` is \`(β + 7) mod 10\`. For example, \`3\` → \`(3 + 7) mod 10 = 0\`.
+- Sort the IDs in **ascending order** before encoding.
+- Print one encoded ID per line.`,
+    relevantTables: ['teams'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Full FLIS Database', inputFilename: 'unused.txt', inputContent: '' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+def encode_id(team_id):
+    out = []
+    for ch in team_id:
+        if ch.isalpha():
+            base = ord('A') if ch.isupper() else ord('a')
+            pos = (ord(ch) - base + 1 + 7) % 26
+            if pos == 0:
+                pos = 26
+            out.append(chr(base + pos - 1))
+        elif ch.isdigit():
+            out.append(str((int(ch) + 7) % 10))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+conn = None
+
+try:
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT team_id
+                   FROM teams
+                   WHERE jersey_home_color <> jersey_away_color
+                   ORDER BY team_id ASC''')
+
+    for (team_id,) in cur.fetchall():
+        print(encode_id(team_id))
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-12',
+    code: 'PY-12',
+    title: 'Player Jersey Number Lookup',
+    type: 'python',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['psycopg2', 'File Input', 'Filtering'],
+    source: 'Week 7 Practice',
+    inputFilename: 'player.txt',
+    outputFormat: 'jersey_no',
+    sampleOutput: '10',
+    extraNote: 'The output must be only the jersey number with no extra spaces.',
+    prompt: `Write a Python program to output the **jersey number** of a given player. The player's name is given in a file named **player.txt** residing in the same folder as the Python program file.
+
+The output must be only the jersey number (e.g., if the jersey number is \`99\`, print \`99\` only, with no spaces).`,
+    relevantTables: ['players'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Shlok', inputFilename: 'player.txt', inputContent: 'Shlok' },
+      { id: 't2', label: 'Test Case 2 — Vikram Verma', inputFilename: 'player.txt', inputContent: 'Vikram Verma' },
+      { id: 't3', label: 'Test Case 3 — Sunil Sharma', inputFilename: 'player.txt', inputContent: 'Sunil Sharma' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+conn = None
+
+try:
+    with open("player.txt", "r") as f:
+        player_name = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT jersey_no
+                   FROM players
+                   WHERE name = %s''', (player_name,))
+
+    row = cur.fetchone()
+    if row is not None:
+        print(row[0])
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-13',
+    code: 'PY-13',
+    title: 'Student Roll Number Lookup',
+    type: 'python',
+    database: 'lisdb',
+    difficulty: 'Easy',
+    tags: ['psycopg2', 'File Input', 'Filtering'],
+    source: 'Week 7 Practice',
+    inputFilename: 'name.txt',
+    outputFormat: 'roll_no',
+    sampleOutput: 'CS21B001',
+    extraNote: 'The output must be only the roll number with no extra spaces.',
+    prompt: `Write a Python program to print the **roll number** of a student. The student's first name is given in a file named **name.txt** residing in the same folder as the Python program file.
+
+The output must be only the roll number (e.g., if the student's first name is \`'Vikas'\`, output \`CS01\` only, with no spaces).`,
+    relevantTables: ['students'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Gita', inputFilename: 'name.txt', inputContent: 'Gita' },
+      { id: 't2', label: 'Test Case 2 — Aarav', inputFilename: 'name.txt', inputContent: 'Aarav' },
+      { id: 't3', label: 'Test Case 3 — Rohan', inputFilename: 'name.txt', inputContent: 'Rohan' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+conn = None
+
+try:
+    with open("name.txt", "r") as f:
+        student_fname = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT roll_no
+                   FROM students
+                   WHERE student_fname = %s''', (student_fname,))
+
+    row = cur.fetchone()
+    if row is not None:
+        print(row[0])
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-14',
+    code: 'PY-14',
+    title: 'Team Playground Lookup',
+    type: 'python',
+    database: 'flisdb',
+    difficulty: 'Easy',
+    tags: ['psycopg2', 'File Input', 'Filtering'],
+    source: 'Week 7 Practice',
+    inputFilename: 'team.txt',
+    outputFormat: 'playground',
+    sampleOutput: 'Emirates Stadium',
+    extraNote: 'The output must be only the playground name.',
+    prompt: `Write a Python program to print the **playground** of a given \`team_id\`. The \`team_id\` is given in a file named **team.txt** residing in the same folder as the Python program file.
+
+- The output must be only the playground name (e.g., if \`team_id\` is \`'T0002'\`, output \`Emirates Stadium\` only).`,
+    relevantTables: ['teams'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — T0001', inputFilename: 'team.txt', inputContent: 'T0001' },
+      { id: 't2', label: 'Test Case 2 — T0002', inputFilename: 'team.txt', inputContent: 'T0002' },
+      { id: 't3', label: 'Test Case 3 — T0005', inputFilename: 'team.txt', inputContent: 'T0005' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+conn = None
+
+try:
+    with open("team.txt", "r") as f:
+        team_id = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT playground
+                   FROM teams
+                   WHERE team_id = %s''', (team_id,))
+
+    row = cur.fetchone()
+    if row is not None:
+        print(row[0])
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-15',
+    code: 'PY-15',
+    title: 'Student Department & DOB Year Parity',
+    type: 'python',
+    database: 'lisdb',
+    difficulty: 'Easy',
+    tags: ['psycopg2', 'JOIN', 'Date Formatting'],
+    source: 'Week 7 Practice',
+    inputFilename: 'name.txt',
+    outputFormat: 'student_fname,department_name,Even|Odd',
+    sampleOutput: 'Gita,Computer Science,Even',
+    extraNote: 'No extra spaces around commas.',
+    prompt: `Write a Python program to print the student's **first name**, corresponding **department name**, and the parity of their birth year: if the year of \`dob\` is even print \`"Even"\`, otherwise print \`"Odd"\`.
+
+The student's first name is given in a file named **name.txt** residing in the same folder as the Python program file.
+
+- For example, if \`'Suman'\` is in \`'Computer Science'\` and born in \`2002\`, output: \`Suman,Computer Science,Even\`
+- If \`'Vinod'\` is in \`'Electrical Engineering'\` and born in \`2003\`, output: \`Vinod,Electrical Engineering,Odd\``,
+    relevantTables: ['students', 'departments'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — Gita (2002)', inputFilename: 'name.txt', inputContent: 'Gita' },
+      { id: 't2', label: 'Test Case 2 — Aarav (2003)', inputFilename: 'name.txt', inputContent: 'Aarav' },
+      { id: 't3', label: 'Test Case 3 — Meera (2000)', inputFilename: 'name.txt', inputContent: 'Meera' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+
+conn = None
+
+try:
+    with open("name.txt", "r") as f:
+        student_fname = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT s.student_fname, d.department_name, s.dob
+                   FROM students s
+                   JOIN departments d ON s.department_code = d.department_code
+                   WHERE s.student_fname = %s''', (student_fname,))
+
+    row = cur.fetchone()
+    if row is not None:
+        fname, dept_name, dob = row
+        parity = "Even" if dob.year % 2 == 0 else "Odd"
+        print(f"{fname},{dept_name},{parity}")
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
+  {
+    id: 'py-16',
+    code: 'PY-16',
+    title: 'Computing the Cosine of Host Team Scores',
+    type: 'python',
+    database: 'flisdb',
+    difficulty: 'Medium',
+    tags: ['psycopg2', 'SUM', 'LIKE', 'Math'],
+    source: 'Week 7 Graded',
+    inputFilename: 'parameter.txt',
+    outputFormat: 'rounded_cosine',
+    sampleOutput: '-0.34',
+    extraNote: 'Round the final result to 2 decimal places using round(math.cos(X_deg), 2).',
+    prompt: `Write a Python program to find the cosine of a number computed from the database:
+
+- Find the sum \`S\` of scores (\`host_team_score\`) of all host teams satisfying:
+  - \`host_team_score > guest_team_score\`
+  - The name of the host team starts with the character given in the input file **parameter.txt** (residing in the same folder as your Python program).
+- Compute \`X = S * 10\`.
+- Compute \`X_deg = X * (pi / 180)\` (following the exact exam formula).
+- Using Python's \`math\` library, print \`round(math.cos(X_deg), 2)\`.`,
+    relevantTables: ['matches', 'teams'],
+    testCases: [
+      { id: 't1', label: 'Test Case 1 — A (S = 11)', inputFilename: 'parameter.txt', inputContent: 'A' },
+      { id: 't2', label: 'Test Case 2 — R (S = 6)', inputFilename: 'parameter.txt', inputContent: 'R' },
+      { id: 't3', label: 'Test Case 3 — T (S = 1)', inputFilename: 'parameter.txt', inputContent: 'T' },
+    ],
+    referenceSolution: `import psycopg2
+import sys
+import os
+import math
+
+conn = None
+
+try:
+    with open("parameter.txt", "r") as f:
+        prefix = f.read().strip()
+
+    conn = psycopg2.connect(
+        database=sys.argv[1],
+        user=os.environ.get('PGUSER'),
+        password=os.environ.get('PGPASSWORD'),
+        host=os.environ.get('PGHOST'),
+        port=os.environ.get('PGPORT')
+    )
+
+    cur = conn.cursor()
+
+    cur.execute('''SELECT COALESCE(SUM(m.host_team_score), 0)
+                   FROM matches m
+                   JOIN teams t ON m.host_team_id = t.team_id
+                   WHERE m.host_team_score > m.guest_team_score
+                     AND t.name LIKE %s''', (prefix + '%',))
+
+    s = int(cur.fetchone()[0])
+    x = s * 10
+    x_deg = x * (math.pi / 180)
+    print(round(math.cos(x_deg), 2))
+
+    cur.close()
+
+except (Exception, psycopg2.DatabaseError) as error:
+    print(error)
+
+finally:
+    if conn is not None:
+        conn.close()`,
+  },
 ];

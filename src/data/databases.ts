@@ -58,7 +58,8 @@ INSERT INTO teams VALUES
 ('T0005', 'Thunder', 'Kolkata', 'Salt Lake Stadium', 'Red', 'Gold'),
 ('T0006', 'Royal Strikers', 'Mumbai', 'DY Patil Stadium', 'Green', 'White'),
 ('T0007', 'Blue Sharks', 'Bangalore', 'Kanteerava Stadium', 'Violet', 'Silver'),
-('T0008', 'Deccan United', 'Kolkata', 'Eden Gardens', 'Maroon', 'White');
+('T0008', 'Deccan United', 'Kolkata', 'Eden Gardens', 'Maroon', 'White'),
+('T0009', 'Black Eagles', 'Chennai', 'Nehru Stadium', 'Black', 'Pink');
 
 INSERT INTO managers VALUES
 ('MG001', 'Ravi Kumar', '1978-03-14', 'T0001', '2019-06-15'),
@@ -68,7 +69,8 @@ INSERT INTO managers VALUES
 ('MG005', 'Deepak Joshi', '1982-02-17', 'T0005', '2020-08-05'),
 ('MG006', 'Karan Malhotra', '1979-12-03', 'T0006', '2021-03-12'),
 ('MG007', 'Manoj Nair', '1976-05-25', 'T0007', '2017-09-01'),
-('MG008', 'Prakash Iyer', '1981-01-19', 'T0008', '2022-02-14');
+('MG008', 'Prakash Iyer', '1981-01-19', 'T0008', '2022-02-14'),
+('MG009', 'Harish Rao', '1977-04-09', 'T0009', '2022-05-01');
 
 INSERT INTO players VALUES
 ('P0001', 'Shlok', '1998-05-12', 10, 'T0001'),
@@ -106,7 +108,10 @@ INSERT INTO players VALUES
 
 ('P0027', 'Ishaan Verma', '1996-04-18', 24, 'T0008'),
 ('P0028', 'Sagar More', '1997-08-07', 42, 'T0008'),
-('P0029', 'Harsh Tiwari', '1998-09-29', 6, 'T0008');
+('P0029', 'Harsh Tiwari', '1998-09-29', 6, 'T0008'),
+
+('P0030', 'Raghav Iyer', '1996-02-11', 28, 'T0009'),
+('P0031', 'Karthik Nair', '1997-08-19', 35, 'T0009');
 
 INSERT INTO referees VALUES
 ('R0001', 'Kennedy Sapam', '1979-05-14'),
@@ -126,7 +131,8 @@ INSERT INTO matches VALUES
 ('M0005', '2020-07-04', 'T0002', 'T0006', 4, 2),
 ('M0006', '2020-07-15', 'T0005', 'T0007', 1, 0),
 ('M0007', '2020-08-01', 'T0006', 'T0008', 6, 2),
-('M0008', '2020-08-19', 'T0002', 'T0005', 2, 2);
+('M0008', '2020-08-19', 'T0002', 'T0005', 2, 2),
+('M0009', '2020-05-21', 'T0009', 'T0001', 1, 3);
 
 INSERT INTO match_referees VALUES
 ('M0001', 'R0001', 'R0002', 'R0003', 'R0004'),
@@ -136,7 +142,8 @@ INSERT INTO match_referees VALUES
 ('M0005', 'R0003', 'R0007', 'R0008', 'R0001'),
 ('M0006', 'R0007', 'R0006', 'R0002', 'R0005'),
 ('M0007', 'R0004', 'R0008', 'R0001', 'R0002'),
-('M0008', 'R0008', 'R0005', 'R0004', 'R0006');
+('M0008', 'R0008', 'R0005', 'R0004', 'R0006'),
+('M0009', 'R0004', 'R0002', 'R0006', 'R0008');
 `;
 
 export const LIS_SQL = `
@@ -236,7 +243,8 @@ INSERT INTO students VALUES
 ('Siddharth', 'Bose', 'CS20R010', 'CS', 'M', '1996-06-21', 'Ph.D', 9876543219),
 ('Sneha', 'Kulkarni', 'CE23B011', 'CE', 'F', '2004-01-18', 'B.Tech', 9876543220),
 ('Nikhil', 'Gupta', 'EE23B012', 'EE', 'M', '2003-07-04', 'B.Tech', 9876543221),
-('Kavya', 'Reddy', 'CS23B013', 'CS', 'F', '2003-02-09', 'B.Tech', 9876543222);
+('Kavya', 'Reddy', 'CS23B013', 'CS', 'F', '2003-02-09', 'B.Tech', 9876543222),
+('Arjun', 'Rao', 'ME23B014', 'ME', 'M', '2003-09-12', 'B.Tech', 9876543223);
 
 INSERT INTO faculty VALUES
 ('Rajesh', 'Kumar', 'F001', 'CS', 'M', '2012-07-01', 9123456701),
@@ -286,7 +294,9 @@ INSERT INTO book_catalogue VALUES
 ('9789356789012', 'Distributed Systems Design', 'Springer', 2023),
 ('9789359876543', 'Modern Cloud Architecture', 'Packt', 2020),
 ('9789351112223', 'Linear Algebra Done Right', 'Springer', 2017),
-('9789354445556', 'Machine Learning Foundations', 'Cambridge Press', 2025);
+('9789354445556', 'Machine Learning Foundations', 'Cambridge Press', 2025),
+('9789350001112', 'SQL Made Easy', 'TechPress', 2019),
+('9789350002229', 'Easy Python Guide', 'CodeBooks', 2021);
 
 INSERT INTO book_authors VALUES
 ('9789352921171', 'Allen', 'Downey'),
@@ -300,7 +310,9 @@ INSERT INTO book_authors VALUES
 ('9789356789012', 'Martin', 'Kleppmann'),
 ('9789359876543', 'Sam', 'Newman'),
 ('9789351112223', 'Sheldon', 'Axler'),
-('9789354445556', 'Trevor', 'Hastie');
+('9789354445556', 'Trevor', 'Hastie'),
+('9789350001112', 'Sanjay', 'Verma'),
+('9789350002229', 'Meenakshi', 'Iyer');
 
 INSERT INTO book_copies VALUES
 ('9789352921171', 'ACC101'),
@@ -318,7 +330,12 @@ INSERT INTO book_copies VALUES
 ('9789356789012', 'ACC113'),
 ('9789359876543', 'ACC114'),
 ('9789351112223', 'ACC115'),
-('9789354445556', 'ACC116');
+('9789354445556', 'ACC116'),
+('9789350001112', 'ACC117'),
+('9789350001112', 'ACC118'),
+('9789350002229', 'ACC119'),
+('9789350002229', 'ACC120'),
+('9789350002229', 'ACC121');
 
 INSERT INTO book_issue VALUES
 ('M001', 'ACC101', '2021-04-10'),

@@ -618,10 +618,12 @@ port = os.environ.get('PGPORT')`}
                             )}
                           </div>
 
-                          <div className="mt-2 rounded border border-neutral-200 bg-white px-2.5 py-1.5 font-mono text-[11px]">
-                            <span className="text-neutral-500">{tc.inputFilename}: </span>
-                            <span className="font-semibold text-neutral-950">{tc.inputContent}</span>
-                          </div>
+                          {tc.inputContent !== '' && (
+                            <div className="mt-2 rounded border border-neutral-200 bg-white px-2.5 py-1.5 font-mono text-[11px]">
+                              <span className="text-neutral-500">{tc.inputFilename}: </span>
+                              <span className="font-semibold text-neutral-950">{tc.inputContent}</span>
+                            </div>
+                          )}
 
                           {res && (
                             <div className="mt-2.5 grid grid-cols-1 gap-2">
@@ -1007,10 +1009,12 @@ port = os.environ.get('PGPORT')`}
 
                   {pyCustomOut && (
                     <div className="space-y-2">
-                      <div className="text-[11px] text-neutral-500">
-                        Input <code>{currentQuestion.inputFilename}</code> ={' '}
-                        <strong>{customInput}</strong> ({pyCustomOut.runtimeMs} ms)
-                      </div>
+                      {currentQuestion.inputFilename && (
+                        <div className="text-[11px] text-neutral-500">
+                          Input <code>{currentQuestion.inputFilename}</code> ={' '}
+                          <strong>{customInput}</strong> ({pyCustomOut.runtimeMs} ms)
+                        </div>
+                      )}
                       <pre className="max-h-48 overflow-auto rounded border border-neutral-300 bg-neutral-50 p-3 font-mono text-xs text-neutral-950">
                         {pyCustomOut.stdout || '(no output)'}
                       </pre>
